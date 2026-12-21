@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Strumenti web{% endblock %} | 𝖤𝖕𝖈𝖑𝖎𝖘𝖊//ᵒʳᶦᵍᶦⁿᵃˡ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">𝖤𝖕𝖈𝖑𝖎𝖘𝖊//ᵒʳᶦᵍᶦⁿᵃˡ</a>
+  <nav><a href="/">Strumenti</a><a href="https://wa.me/639758278425" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://github.com/Robert755429" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>
+  <nav><a href="/termini">Termini e condizioni</a><a href="/privacy">Privacy</a><a href="/cookie">Cookie</a><a href="/copyright">Copyright</a></nav>
+  <p>Contatti: <a href="https://wa.me/639758278425" target="_blank" rel="noopener noreferrer">WhatsApp +63 975 827 8425</a>, <a href="https://github.com/Robert755429" target="_blank" rel="noopener noreferrer">github.com/Robert755429</a></p>
+  <p>© 2026 𝖤𝖕𝖈𝖑𝖎𝖘𝖊//ᵒʳᶦᵍᶦⁿᵃˡ. Tutti i diritti riservati.</p>
+</footer>
+<div id="notice" class="notice" hidden>
+  <p>Non usiamo cookie di profilazione né di analisi. <a href="/cookie">Leggi la cookie policy</a>.</p>
+  <button type="button" id="notice-ok">Ho capito</button>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

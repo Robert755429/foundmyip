@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout">
+<nav class="tools" aria-label="Strumenti"><a href="/?tab=phone" {% if active_tab == "phone" %}aria-current="page"{% endif %}>Telefono</a><a href="/?tab=ip" {% if active_tab == "ip" %}aria-current="page"{% endif %}>Indirizzo IP</a><a href="/?tab=myip" {% if active_tab == "myip" %}aria-current="page"{% endif %}>Il mio IP</a><a href="/?tab=password" {% if active_tab == "password" %}aria-current="page"{% endif %}>Password</a><a href="/?tab=qrcode" {% if active_tab == "qrcode" %}aria-current="page"{% endif %}>Codice QR</a><a href="/?tab=speedtest" {% if active_tab == "speedtest" %}aria-current="page"{% endif %}>Latenza</a><a href="/?tab=antivirus" {% if active_tab == "antivirus" %}aria-current="page"{% endif %}>Analisi testo</a><a href="/?tab=games" {% if active_tab == "games" %}aria-current="page"{% endif %}>Giochi</a></nav>
+<section class="panel">
+{% if false %}
+{% elif active_tab == "ip" %}<h1>Indirizzo IP</h1><p class="lead">Versione, ambito e nome host di un indirizzo. Non esegue scansioni di porte.</p><form method="post" action="/ip"><label for="f">Indirizzo IP</label><input id="f" name="ip" placeholder="8.8.8.8" required><button>Analizza</button></form>
+{% elif active_tab == "myip" %}<h1>Il mio IP</h1><p class="lead">L’indirizzo con cui stai visitando il sito.</p><pre>{{ client_ip }}</pre><button type="button" id="gps">Mostra le mie coordinate</button><p class="hint">Il browser chiede il permesso. Le coordinate restano sul dispositivo.</p><pre id="gps-out" hidden></pre>
+{% elif active_tab == "password" %}<h1>Generatore di password</h1><p class="lead">Creata nel browser, non viene inviata a nessuno.</p><label for="len">Lunghezza: <span id="len-val">16</span></label><input type="range" id="len" min="12" max="64" value="16"><button type="button" id="gen">Genera password</button><input id="pass" readonly aria-label="Password generata">
+{% elif active_tab == "qrcode" %}<h1>Generatore di codici QR</h1><p class="lead">Creato nel browser, senza servizi esterni.</p><label for="qr-text">Testo o link</label><input id="qr-text" maxlength="500" placeholder="https://"><button type="button" id="qr-go">Crea codice QR</button><div id="qr-out"></div>
+{% elif active_tab == "speedtest" %}<h1>Latenza</h1><p class="lead">Tempo di risposta medio tra il tuo browser e questo server.</p><button type="button" id="ping">Misura latenza</button><pre id="ping-out" hidden></pre>
+{% elif active_tab == "antivirus" %}<h1>Analisi testo</h1><p class="lead">Cerca indicatori sospetti in un testo o in un link. Non apre il link e non sostituisce un antivirus.</p><form method="post" action="/antivirus_scan"><label for="f">Testo o link</label><textarea id="f" name="target" rows="5" maxlength="5000" required></textarea><button>Analizza</button></form>
+{% elif active_tab == "games" %}<h1>Giochi</h1><p class="lead">Scegli un gioco.</p><ul class="list"><li><a href="/game/platformer">Salta l’ostacolo</a></li><li><a href="/game/lucchetto">Lucchetto</a></li><li><a href="/game/guesstheflag">Indovina la bandiera</a></li><li><a href="/game/2048">2048</a></li><li><a href="/game/tris">Tris</a></li></ul>
+{% else %}<h1>Analisi numero di telefono</h1><p class="lead">Validità, area e tipo di linea. Non identifica il titolare del numero.</p><form method="post" action="/phone"><label for="f">Numero con prefisso internazionale</label><input id="f" type="tel" name="phone" placeholder="+39 333 1234567" required><button>Analizza</button></form>
+{% endif %}
+{% if result %}<h2>Risultato</h2><pre>{{ result }}</pre>{% endif %}
+</section>
+</div>
+{% endblock %}
+{% block scripts %}{% if active_tab == "qrcode" %}<script src="{{ url_for('static', filename='vendor/qrcode.js') }}"></script><script>window.qrReady=true</script>{% endif %}{% endblock %}
