@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Salta l’ostacolo - 𝖤𝖕𝖈𝖑𝖎𝖘𝖊//ᵒʳᶦᵍᶦⁿᵃˡ</title>
+    <link rel="stylesheet" href="/static/games.css">
+</head>
+<body>
+    <button class="gear-btn" onclick="openModal()">Regole</button>
+
+    <div class="game-card">
+        <h1>Salta l’ostacolo</h1>
+        <canvas id="gameCanvas" width="380" height="220"></canvas>
+        <div class="controls">
+            <button class="ctrl-btn" onpointerdown="player.left=true" onpointerup="player.left=false" onpointerleave="player.left=false" onpointercancel="player.left=false">Sinistra</button>
+            <button class="ctrl-btn" onpointerdown="jump()">Salta</button>
+            <button class="ctrl-btn" onpointerdown="player.right=true" onpointerup="player.right=false" onpointerleave="player.right=false" onpointercancel="player.right=false">Destra</button>
+        </div>
+        <a href="/?tab=games" class="back-link">Torna agli strumenti</a>
+    </div>
+
+    <div id="ruleModal" class="modal">
+        <div class="modal-content">
+            <h3>Istruzioni</h3>
+            <p>1. Usa i pulsanti laterali per muoverti a destra e sinistra.</p>
+            <p>2. Premi Salta per superare gli ostacoli.</p>
+            <p>3. Evita gli ostacoli verdi il più a lungo possibile.</p>
+            <button class="modal-close" onclick="closeModal()">Capito!</button>
+        </div>
+    </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let player = { x: 50, y: 150, w: 20, h: 25, dx: 0, dy: 0, speed: 3, jumpPower: -8, grounded: false, left: false, right: false };
+let gravity = 0.4;
+let obstacles = [{x: 250, y: 160, w: 25, h: 40}];
+let score = 0;
+
+function openModal() { document.getElementById('ruleModal').style.display = 'flex'; }
+function closeModal() { document.getElementById('ruleModal').style.display = 'none'; }
+
+function jump() {
+    if(player.grounded) {
+        player.dy = player.jumpPower;
+        player.grounded = false;
+    }
+}
+
+function update() {
+    if(player.left) player.dx = -player.speed;
+    else if(player.right) player.dx = player.speed;
+    else player.dx = 0;
+
+    player.x += player.dx;
+    player.dy += gravity;
+    player.y += player.dy;
+
+    if(player.y > 175) {
+        player.y = 175;
+        player.dy = 0;
+        player.grounded = true;
+    }
+
+    if(player.x < 0) player.x = 0;
+    if(player.x > canvas.width - 20) player.x = canvas.width - 20;
+
+    // Obstacles loop
+    obstacles.forEach(obs => {
+        obs.x -= 2;
+        if(obs.x < -30) obs.x = canvas.width + Math.random() * 100;
+        
+        // Collision check
+        if(player.x < obs.x + obs.w && player.x + player.w > obs.x && player.y < obs.y + obs.h && player.y + player.h > obs.y) {
+            player.x = 50;
+            score = 0;
+        }
+    });
+
+    score++;
+}
+
+function draw() {
+    ctx.fillStyle = '#5c94fc';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Ground
+    ctx.fillStyle = '#e52521';
+    ctx.fillRect(0, 200, canvas.width, 20);
+
+    // Player
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    // Obstacles
+    ctx.fillStyle = '#10b981';
+    obstacles.forEach(obs => ctx.fillRect(obs.x, obs.y, obs.w, obs.h));
+
+    // Score
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText("PUNTI: " + score, 15, 25);
+}
+
+let last = 0;
+function loop(t = 0) {
+  requestAnimationFrame(loop);
+  if (t - last < 15) return;
+  last = t;
+    update();
+    draw();
+}
+
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') player.left = true; if (e.key === 'ArrowRight') player.right = true; if (e.key === 'ArrowUp' || e.key === ' ') jump(); });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft') player.left = false; if (e.key === 'ArrowRight') player.right = false; });
+loop();
+</script>
+</body>
+</html>

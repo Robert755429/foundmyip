@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sblocca il Lucchetto - 𝖤𝖕𝖈𝖑𝖎𝖘𝖊//ᵒʳᶦᵍᶦⁿᵃˡ</title>
+    <link rel="stylesheet" href="/static/games.css">
+</head>
+<body>
+    <button class="gear-btn" onclick="openModal()">Regole</button>
+
+    <div class="game-card">
+        <h1>Sblocca il Lucchetto</h1>
+        <div class="score-box">LIVELLO: <span id="level">1</span></div>
+        <div class="lock-container" onclick="handleTap()">
+            <div class="circle">
+                <div class="target" id="target"></div>
+                <div class="pointer" id="pointer"></div>
+            </div>
+        </div>
+        <button class="btn-tap" id="actionBtn" onclick="handleTap()">SBLOCCA!</button>
+        <div id="statusBanner" class="status-banner"></div>
+        <a href="/?tab=games" class="back-link">Torna agli strumenti</a>
+    </div>
+
+    <div id="ruleModal" class="modal">
+        <div class="modal-content">
+            <h3>Istruzioni Gioco</h3>
+            <p>1. Clicca o tocca lo schermo quando la lancetta rossa si trova sopra il bersaglio verde.</p>
+            <p>2. Se centri il bersaglio, sali di livello e la velocità aumenta!</p>
+            <p>3. Se sbagli, potrai riprovare subito senza perdere la sessione.</p>
+            <button class="modal-close" onclick="closeModal()">Capito!</button>
+        </div>
+    </div>
+
+<script>
+let level = 1;
+let angle = 0;
+let targetAngle = 90;
+let speed = 2;
+let direction = 1;
+let isMoving = true;
+
+function openModal() { document.getElementById('ruleModal').style.display = 'flex'; isMoving = false; }
+function closeModal() { document.getElementById('ruleModal').style.display = 'none'; isMoving = true; }
+
+function updateTarget() {
+    targetAngle = Math.floor(Math.random() * 300) + 30;
+    const rad = (targetAngle - 90) * (Math.PI / 180);
+    const r = 78;
+    const x = 82 + r * Math.cos(rad);
+    const y = 82 + r * Math.sin(rad);
+    const t = document.getElementById('target');
+    t.style.left = x + 'px';
+    t.style.top = y + 'px';
+}
+
+function gameLoop() {
+    if (isMoving) {
+        angle = (angle + speed * direction) % 360;
+        if (angle < 0) angle += 360;
+        document.getElementById('pointer').style.transform = `rotate(${angle}deg)`;
+    }
+    requestAnimationFrame(gameLoop);
+}
+
+function handleTap() {
+    if (!isMoving) return;
+    const diff = Math.abs(angle - targetAngle);
+    const banner = document.getElementById('statusBanner');
+    
+    if (diff <= 22 || diff >= 338) {
+        level++;
+        speed += 0.3;
+        direction *= -1;
+        document.getElementById('level').textContent = level;
+        banner.style.display = 'none';
+        updateTarget();
+    } else {
+        banner.textContent = "Mancato. Riprova.";
+        banner.className = "status-banner error";
+        banner.style.display = 'block';
+        level = 1;
+        speed = 2;
+        document.getElementById('level').textContent = level;
+        updateTarget();
+    }
+}
+
+updateTarget();
+gameLoop();
+</script>
+</body>
+</html>
